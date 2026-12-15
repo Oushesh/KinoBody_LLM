@@ -1,0 +1,9 @@
+# Default owner for all files (requires maintainer review on protected branches)
+*                  @Oushesh
+
+# Critical infrastructure & security boundaries
+/.github/          @Oushesh
+/backend/          @Oushesh
+/transcriber/      @Oushesh
+/frontend/         @Oushesh
+/docs/             @Oushesh
