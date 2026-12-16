@@ -45,3 +45,10 @@ git worktree add ../KinoBody_frontend -b agent/frontend/scorecard-charts
 (You can also use /teamwork when you want multiple autonomous agents collaborating across isolated workspaces on a larger feature.)
 
 If you'd like, I can generate .github/CODEOWNERS and a .github/workflows/agent-blast-radius.yml path-guard workflow directly in this repo so branch blast-radius rules are enforced automatically.
+
+
+## Settings and Payments
+   Need to move the Github private to Githup paid for the Ai users and AI agents code spaces.
+   4usd per month. 
+
+   
