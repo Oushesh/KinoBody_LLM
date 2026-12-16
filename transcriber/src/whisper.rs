@@ -74,6 +74,11 @@ pub fn transcribe_pcm(pcm: &[f32], model_id: &str) -> Result<TranscriptOutput> {
     let mel = whisper_audio::pcm_to_mel(&config, pcm, &mel_filters);
     let mel_len = mel.len();
     let n_frames = mel_len / config.num_mel_bins;
+    if n_frames == 0 {
+        return Err(TranscriberError::Inference(
+            "Audio produced zero mel spectrogram frames".to_string(),
+        ));
+    }
     let mel_tensor = Tensor::from_vec(mel, (1, config.num_mel_bins, n_frames), &device)?;
 
     let sot_token = token_id(&tokenizer, m::SOT_TOKEN)?;

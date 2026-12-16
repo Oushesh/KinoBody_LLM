@@ -1,0 +1,87 @@
+name: Agent Blast-Radius & CI Checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  blast-radius-guard:
+    name: Enforce Branch Path Scope
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate changed files against branch prefix
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          echo "Branch: $HEAD_REF"
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          check_allowed() {
+            local pattern="$1"
+            local label="$2"
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              if [[ ! "$file" =~ $pattern ]]; then
+                echo "::error::Branch '$HEAD_REF' ($label) is not allowed to modify '$file'"
+                exit 1
+              fi
+            done <<< "$CHANGED"
+          }
+
+          case "$HEAD_REF" in
+            agent/research/*)
+              check_allowed '^(docs|research)/' "research agent"
+              ;;
+            agent/frontend/*)
+              check_allowed '^frontend/' "frontend agent"
+              ;;
+            agent/backend/*)
+              check_allowed '^backend/' "backend agent"
+              ;;
+            agent/transcriber/*)
+              check_allowed '^transcriber/' "transcriber agent"
+              ;;
+            *)
+              echo "No branch-prefix path restriction for '$HEAD_REF' (maintainer/general branch)."
+              ;;
+          esac
+
+  backend-tests:
+    name: Backend Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "backend/uv.lock"
+      - run: uv sync --frozen
+      - run: uv run pytest
+
+  frontend-build:
+    name: Frontend Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run build

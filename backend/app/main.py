@@ -32,6 +32,16 @@ def create_app() -> FastAPI:
     )
     app.add_exception_handler(AppError, app_error_handler)
     app.include_router(router)
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> dict[str, str]:
+        return {
+            "service": "KinoBody LLM API",
+            "health": "/api/health",
+            "docs": "/docs",
+            "dashboard": "http://localhost:3000",
+        }
+
     return app
 
 

@@ -11,15 +11,13 @@ See [docs/PRD.md](docs/PRD.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 
 
 ## Quick Start (MacBook Pro M2 / Local Dev)
 
-### 1. Backend (FastAPI)
+### 1. Backend (FastAPI + `uv`)
 ```bash
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+uv sync
 cp .env.example .env
 # Edit backend/.env and paste your free GEMINI_API_KEY from https://aistudio.google.com
-uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
 ### 2. Frontend (Next.js)
@@ -41,5 +39,5 @@ cargo build --release --features metal
 ### 4. Run Backend Tests
 ```bash
 cd backend
-pytest
+uv run pytest
 ```
